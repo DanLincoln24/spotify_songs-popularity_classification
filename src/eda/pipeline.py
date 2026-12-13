@@ -51,6 +51,7 @@ def generate_markdown_report(
         "## 1. Паспорт и формальные требования",
         f"- **Исходный размер:** {audit_info['raw_rows']} строк × {audit_info['raw_cols']} столбцов",
         f"- **Полных дубликатов:** {audit_info['full_duplicates']} | **Дубликатов по признакам:** {audit_info['feature_duplicates']}",
+        f"- **Исключено строк с противоречивыми метками:** {audit_info["conflicting_rows_removed"]}; всего исключено строк: {audit_info["cleaning_rows_removed"]}",
         f"- **Чистый размер после удаления дублей:** **{audit_info['clean_rows']}** строк ({status_1000})",
         f"- **Всего ячеек с пропусками:** {audit_info['missing_total_cells']}",
         f"- **Константные колонки:** {audit_info['constant_columns'] or 'нет'}",
@@ -79,7 +80,7 @@ def generate_markdown_report(
 
 
 def run_full_eda(
-    csv_path: str | Path,
+    csv_path: str | Path | None,
     target_col: str,
     id_cols: Optional[List[str]] = None,
     output_dir: str | Path = "reports/eda",
@@ -154,7 +155,7 @@ def run_full_eda(
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Запуск модульного пайплайна EDA")
-    parser.add_argument("--data", type=str, required=True, help="Путь к CSV")
+    parser.add_argument("--data", type=str, default=None, help="Путь к CSV; по умолчанию data/raw/base_spotify_2000.csv")
     parser.add_argument("--target", type=str, required=True, help="Целевая колонка")
     parser.add_argument("--id-cols", type=str, nargs="*", default=[])
     parser.add_argument("--out", type=str, default="reports/eda")

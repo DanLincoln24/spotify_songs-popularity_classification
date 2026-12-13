@@ -6,11 +6,13 @@ from typing import Dict, List, Optional, Tuple
 import numpy as np
 import pandas as pd
 
+DEFAULT_DATA_PATH = Path(__file__).resolve().parents[2] / "data" / "raw" / "base_spotify_2000.csv"
+
 HIDDEN_MISSING_TOKENS = {"?", "-", "unknown", "none", "null", "nan", "n/a", ""}
 
 
 def load_and_audit(
-    csv_path: str | Path,
+    csv_path: str | Path | None,
     target_col: str,
     id_cols: Optional[List[str]] = None,
 ) -> Tuple[pd.DataFrame, Dict]:
@@ -18,7 +20,7 @@ def load_and_audit(
     Загружает CSV, заменяет текстовые заглушки на NaN, удаляет дубликаты
     и проверяет выполнение требования >= 1000 записей.
     """
-    path = Path(csv_path)
+    path = Path(csv_path) if csv_path is not None else DEFAULT_DATA_PATH
     if not path.exists():
         raise FileNotFoundError(f"Файл не найден: {path}")
 
@@ -42,7 +44,17 @@ def load_and_audit(
     full_dups = int(df.duplicated().sum())
     feature_dups = int(df.duplicated(subset=feature_cols).sum()) if feature_cols else 0
 
-    df_clean = df.drop_duplicates(subset=feature_cols).reset_index(drop=True)
+    # Противоречивые метки нельзя разрешить порядком строк в CSV.
+    conflict_mask = df.groupby(feature_cols, dropna=False)[target_col].transform("nunique") > 1
+    if id_cols:
+        normalized_ids = df[id_cols].apply(lambda col: col.astype("string").str.normalize("NFKC").str.strip().str.casefold())
+        id_conflicts = df.groupby([normalized_ids[col] for col in id_cols], dropna=False)[target_col].transform("nunique") > 1
+        conflict_mask |= id_conflicts
+    df_clean = df.loc[~conflict_mask].drop_duplicates(subset=feature_cols)
+    if id_cols:
+        normalized_ids = df_clean[id_cols].apply(lambda col: col.astype("string").str.normalize("NFKC").str.strip().str.casefold())
+        df_clean = df_clean.loc[~normalized_ids.duplicated()]
+    df_clean = df_clean.reset_index(drop=True)
     clean_rows = len(df_clean)
 
     audit_info = {
@@ -51,6 +63,8 @@ def load_and_audit(
         "raw_cols": raw_cols,
         "full_duplicates": full_dups,
         "feature_duplicates": feature_dups,
+        "conflicting_rows_removed": int(conflict_mask.sum()),
+        "cleaning_rows_removed": raw_rows - clean_rows,
         "clean_rows": clean_rows,
         "passes_1000_threshold": clean_rows >= 1000,
         "constant_columns": constant_cols,
