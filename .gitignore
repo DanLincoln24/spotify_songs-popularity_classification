@@ -43,3 +43,6 @@ ENV/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Generated and collected datasets
+/data/
