@@ -88,3 +88,11 @@ python -m src.restore_reccobeats
 ```
 
 Скрипт сверяет контрольные суммы записей. Новые строки в `base_with_unlabeled.csv` сохраняются без меток.
+
+## Синтетические данные
+
+```bash
+python -m src.generate_synthetic
+```
+
+Результаты сохраняются в `data/processed/synthetic/`: реальные train и test, синтетика, статистические тесты и t-SNE. Метод генерации указан в `method`.
