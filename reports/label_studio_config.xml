@@ -13,6 +13,5 @@
   <Choices name="label" toName="track" choice="single" required="true">
     <Choice value="popular" />
     <Choice value="not_popular" />
-    <Choice value="uncertain" />
   </Choices>
 </View>
