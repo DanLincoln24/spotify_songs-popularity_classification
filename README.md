@@ -95,6 +95,14 @@ python -m src.restore_reccobeats
 python -m src.prepare_annotation_batches
 ```
 
+Для сверки двух выгрузок Label Studio сохраните их как `data/annotations/annotator_1.json` и `data/annotations/annotator_2.json`, затем выполните:
+
+```bash
+python -m src.compare_annotations
+```
+
+Результаты появятся в `data/annotations/reconciliation/`. В `conflicts.csv` итоговые метки расхождений остаются пустыми. Для повторного запуска укажите новую папку через `--output`.
+
 ## Синтетические данные
 
 ```bash
