@@ -33,6 +33,19 @@ def select_pilot(df):
     return pd.concat(groups).sample(frac=1, random_state=42)
 
 
+def write_annotation_batches(df, output_dir):
+    if df["image_id"].isna().any() or df["image_id"].duplicated().any():
+        raise ValueError("Идентификаторы треков должны быть заполнены и уникальны")
+
+    pilot = select_pilot(df)
+    main = df.loc[~df["image_id"].isin(pilot["image_id"])]
+    columns = ["image_id"] + FEATURES
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    pilot[columns].to_csv(output_dir / "label_studio_pilot.csv", index=False)
+    main[columns].to_csv(output_dir / "label_studio_main.csv", index=False)
+
+
 def collect(output_dir: Path):
     base = pd.read_csv(DEFAULT_OUTPUT)
     normalized = lambda value: str(value).strip().casefold()
@@ -41,8 +54,12 @@ def collect(output_dir: Path):
     base_features = set(map(tuple, base[AUDIO + ["duration_ms"]].to_numpy()))
     session = requests.Session()
     output_dir.mkdir(parents=True, exist_ok=True)
-    existing_path = output_dir / "reccobeats_candidates.csv"
-    candidates = pd.read_csv(existing_path).where(lambda frame: frame.notna(), None).to_dict("records") if existing_path.exists() else []
+    candidates_dir = output_dir / "reccobeats"
+    candidates_dir.mkdir(parents=True, exist_ok=True)
+    existing_path = candidates_dir / "reccobeats_candidates.csv"
+    legacy_path = output_dir / "reccobeats_candidates.csv"
+    input_path = existing_path if existing_path.exists() else legacy_path
+    candidates = pd.read_csv(input_path).where(lambda frame: frame.notna(), None).to_dict("records") if input_path.exists() else []
     seen_ids = {row["reccobeats_id"] for row in candidates}
     seen_names = {(normalized(row["track_name"]), normalized(row["artists"])) for row in candidates}
     seen_isrc = {row["isrc"] for row in candidates if row.get("isrc")}
@@ -103,17 +120,18 @@ def collect(output_dir: Path):
             break
     output_dir.mkdir(parents=True, exist_ok=True)
     df = pd.DataFrame(candidates)
-    df.to_csv(output_dir / "reccobeats_candidates.csv", index=False)
+    df.to_csv(existing_path, index=False)
     if len(df):
-        pilot = select_pilot(df)
-        pilot[["image_id"] + FEATURES].to_csv(output_dir / "label_studio_pilot.csv", index=False)
+        write_annotation_batches(df, output_dir / "label_studio")
     base_export = base.copy()
     base_export["source"] = "base"
     additions = df[FEATURES].copy()
     additions["is_popular"] = pd.NA
     additions["source"] = "reccobeats"
     additions["image_id"] = df["image_id"]
-    pd.concat([base_export, additions], ignore_index=True).to_csv(output_dir / "base_with_unlabeled.csv", index=False)
+    dataset_dir = output_dir / "datasets"
+    dataset_dir.mkdir(parents=True, exist_ok=True)
+    pd.concat([base_export, additions], ignore_index=True).to_csv(dataset_dir / "base_with_unlabeled.csv", index=False)
     print("Собрано:", counts, "пилот:", min(counts[0], 25) + min(counts[1], 25))
 
 

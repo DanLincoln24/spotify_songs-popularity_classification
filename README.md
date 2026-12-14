@@ -79,7 +79,7 @@ python -m src.eda.pipeline --target is_popular --id-cols track_name artists
 python -m src.collect_reccobeats
 ```
 
-Скрипт сохраняет кандидатов и пилот для Label Studio в `data/interim/`. Для разметки используется `reports/label_studio_config.xml`.
+Скрипт сохраняет кандидатов в `data/interim/reccobeats/`, партии `label_studio_pilot.csv` и `label_studio_main.csv` — в `data/interim/label_studio/`, а объединённый датасет — в `data/interim/datasets/`. Для разметки используется `reports/label_studio_config.xml`.
 
 Восстановление выборки по ID из `reports/reccobeats_manifest.csv`:
 
@@ -87,7 +87,13 @@ python -m src.collect_reccobeats
 python -m src.restore_reccobeats
 ```
 
-Скрипт сверяет контрольные суммы записей. Новые строки в `base_with_unlabeled.csv` сохраняются без меток.
+Скрипт сверяет контрольные суммы записей и создаёт те же партии для разметки. Новые строки в `base_with_unlabeled.csv` сохраняются без меток.
+
+Чтобы сформировать партии из уже скачанного файла `data/interim/reccobeats/reccobeats_candidates.csv`:
+
+```bash
+python -m src.prepare_annotation_batches
+```
 
 ## Синтетические данные
 

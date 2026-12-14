@@ -6,7 +6,7 @@ from pathlib import Path
 import pandas as pd
 import requests
 
-from src.collect_reccobeats import API, AUDIO, FEATURES, get, select_pilot
+from src.collect_reccobeats import API, AUDIO, FEATURES, get, write_annotation_batches
 from src.prepare_data import DEFAULT_OUTPUT
 
 MANIFEST = Path(__file__).resolve().parents[1] / "reports" / "reccobeats_manifest.csv"
@@ -44,15 +44,18 @@ def restore(output_dir: Path):
     df = pd.DataFrame(rows)
     base = pd.read_csv(DEFAULT_OUTPUT)
     output_dir.mkdir(parents=True, exist_ok=True)
-    df.to_csv(output_dir / "reccobeats_candidates.csv", index=False)
-    pilot = select_pilot(df)
-    pilot[["image_id"] + FEATURES].to_csv(output_dir / "label_studio_pilot.csv", index=False)
+    candidates_dir = output_dir / "reccobeats"
+    candidates_dir.mkdir(parents=True, exist_ok=True)
+    df.to_csv(candidates_dir / "reccobeats_candidates.csv", index=False)
+    write_annotation_batches(df, output_dir / "label_studio")
     base["source"] = "base"
     additions = df[FEATURES].copy()
     additions["is_popular"] = pd.NA
     additions["source"] = "reccobeats"
     additions["image_id"] = df["image_id"]
-    pd.concat([base, additions], ignore_index=True).to_csv(output_dir / "base_with_unlabeled.csv", index=False)
+    dataset_dir = output_dir / "datasets"
+    dataset_dir.mkdir(parents=True, exist_ok=True)
+    pd.concat([base, additions], ignore_index=True).to_csv(dataset_dir / "base_with_unlabeled.csv", index=False)
     print(f"Восстановлено {len(df)} треков в {output_dir}")
 
 
