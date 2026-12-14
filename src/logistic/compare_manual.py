@@ -73,7 +73,7 @@ def main():
         row = summary.loc[variant]
         lines.append(f'| {name} | {row.f1:.3f} | {row.accuracy:.3f} | {row.precision:.3f} | {row.recall:.3f} | {row.log_loss:.3f} |')
     conclusion = 'интервал включает ноль, убедительного изменения не видно' if delta.mean() - half <= 0 <= delta.mean() + half else 'направление изменения требует проверки на отложенном тесте'
-    lines += ['', f'Разница F1 (ручная − база): {delta.mean():+.3f}; ориентировочный 95% t-интервал по пяти зависимым фолдам [{delta.mean()-half:+.3f}, {delta.mean()+half:+.3f}]; {conclusion}.', '', 'Оценка предварительная: настройки выбраны на этих же фолдах; метки ручных и базовых данных определены по разным критериям. Отложенный test не использован.', '', 'Далее: синтетика и совместное обогащение.', '']
+    lines += ['', f'Разница F1 (ручная − база): {delta.mean():+.3f}; ориентировочный 95% t-интервал по пяти зависимым фолдам [{delta.mean()-half:+.3f}, {delta.mean()+half:+.3f}]; {conclusion}.', '', 'Оценка предварительная: настройки выбраны на этих же фолдах; метки ручных и базовых данных определены по разным критериям. Отложенный test не использован.', '']
     Path('reports/logistic.md').write_text('\n'.join(lines), encoding='utf-8')
     print(summary.to_string())
     print(f'F1 paired delta {delta.mean():+.4f}; 95% t interval [{delta.mean()-half:+.4f}, {delta.mean()+half:+.4f}]')
