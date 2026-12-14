@@ -33,8 +33,7 @@ def load_annotations(path):
         if len(values) != 1 or values[0] not in LABELS:
             raise ValueError(f"{path}: некорректная метка для {track_id}")
         rows.append({"image_id": track_id, "track_name": data.get("track_name"),
-                     "artists": data.get("artists"), "label": values[0],
-                     "lead_time": annotation.get("lead_time")})
+                     "artists": data.get("artists"), "label": values[0]})
 
     frame = pd.DataFrame(rows)
     if frame.image_id.duplicated().any():
@@ -64,9 +63,7 @@ def compare(first_path, second_path, output_dir):
     kappa = float(cohen_kappa_score(merged.label_1, merged.label_2))
     summary = {"total": len(merged), "agreement_count": int((merged.status == "agreed").sum()),
                "conflicts": len(conflicts), "agreement": float((merged.status == "agreed").mean()),
-               "cohen_kappa": kappa if math.isfinite(kappa) else None,
-               "lead_time_available": {"annotator_1": int(merged.lead_time_1.notna().sum()),
-                                       "annotator_2": int(merged.lead_time_2.notna().sum())}}
+               "cohen_kappa": kappa if math.isfinite(kappa) else None}
 
     output_dir.mkdir(parents=True, exist_ok=True)
     targets = [output_dir / "comparison.csv", output_dir / "conflicts.csv", output_dir / "summary.json"]
