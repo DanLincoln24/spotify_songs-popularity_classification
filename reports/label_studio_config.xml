@@ -15,5 +15,4 @@
     <Choice value="not_popular" />
     <Choice value="uncertain" />
   </Choices>
-  <TextArea name="evidence" toName="track" required="true" placeholder="Обоснование и ссылка на источник" />
 </View>
