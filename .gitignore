@@ -45,5 +45,11 @@ ENV/
 Thumbs.db
 
 # Generated and collected datasets
-/data/
+/data/*
+!/data/processed/
+/data/processed/*
+!/data/processed/synthetic/
+/data/processed/synthetic/*
+!/data/processed/synthetic/synthetic.csv
+!/data/processed/synthetic/tvae_loss.csv
 AGENTS.md

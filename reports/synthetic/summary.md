@@ -34,4 +34,4 @@
 python -m src.synthetic.generate
 ```
 
-Результаты сохраняются в `data/processed/synthetic/`: `train_real.csv`, `test_real.csv`, `synthetic.csv`, `statistical_tests.csv`, `tvae_loss.csv`, `metadata.json`, `summary.json` и `tsne.png`. Каталог `data/` исключён из Git. Скрипт генерации и оценки находится в `src/synthetic/generate.py`.
+Результаты сохраняются в `data/processed/synthetic/`: `train_real.csv`, `test_real.csv`, `synthetic.csv`, `statistical_tests.csv`, `tvae_loss.csv`, `metadata.json`, `summary.json` и `tsne.png`. В Git сохранены `synthetic.csv` и `tvae_loss.csv`; остальные файлы данных исключены. Скрипт генерации и оценки находится в `src/synthetic/generate.py`.
