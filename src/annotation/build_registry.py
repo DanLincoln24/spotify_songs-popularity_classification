@@ -58,11 +58,7 @@ def main():
     result['status'] = result.label_1.eq(result.label_2).map({True: 'agreed', False: 'resolved'})
     result['source_platform'] = 'ReccoBeats'
     result['source_url'] = 'https://api.reccobeats.com/v1/track/' + result.reccobeats_id
-    result['license'] = 'не подтверждена'
-    result['annotator_name'] = ''
-    result['reviewer_name'] = ''
-    result['decision_reason'] = ''
-    result = result[['image_id', 'track_name', 'artists', 'batch_type', 'label_1', 'label_2', 'final_label', 'is_popular', 'status', 'source_platform', 'source_url', 'access_date', 'license', 'annotator_name', 'reviewer_name', 'decision_reason']]
+    result = result[['image_id', 'track_name', 'artists', 'batch_type', 'label_1', 'label_2', 'final_label', 'is_popular', 'status', 'source_platform', 'source_url', 'access_date']]
     args.output.parent.mkdir(parents=True, exist_ok=True)
     result.to_csv(args.output, index=False, encoding='utf-8-sig')
     print(f'Записано {len(result)} треков: {args.output}')

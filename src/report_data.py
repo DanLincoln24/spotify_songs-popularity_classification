@@ -1,5 +1,4 @@
 import argparse
-import json
 from pathlib import Path
 
 import pandas as pd
@@ -51,10 +50,6 @@ def make_report():
         lines.append(f"| {name} | {n} | {matches} | {matches / n:.1%} | {kappa:.3f} |")
     conflict_count = int((first.set_index('image_id').label != second.set_index('image_id').label.reindex(first.image_id).to_numpy()).sum())
     lines += ["", f"Первичных расхождений: {conflict_count}; итоговые метки взяты из файла согласования. Метрики выше относятся к независимым оценкам до согласования."]
-    for path in (first_path, second_path):
-        tasks = json.loads(path.read_text(encoding="utf-8-sig"))
-        available = sum(isinstance(t['annotations'][0].get('lead_time'), (int, float)) and not isinstance(t['annotations'][0].get('lead_time'), bool) for t in tasks)
-        lines.append(f"- {path.name}: время разметки указано для {available} из {len(tasks)} карточек.")
     lines += ["", "## Медианы признаков", "", "| Признак | База | Ручные | Синтетика | База + ручные | База + синтетика | База + обе |", "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for column in COLUMNS:
         values = " | ".join(f"{frame[column].median():.3g}" for _, frame in comparisons)
