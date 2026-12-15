@@ -39,19 +39,16 @@ def main():
         parts.append(batch[['image_id', 'track_name', 'artists']].assign(batch_type=f'{name}_{50 if name == "pilot" else 100}'))
     batches = pd.concat(parts, ignore_index=True)
     manifest = pd.read_csv('manifests/reccobeats.csv', keep_default_na=False)
-    evidence = pd.read_csv(root / 'interim/evidence/track_evidence.csv', encoding='utf-8-sig', keep_default_na=False)
     if manifest.reccobeats_id.eq('').any() or manifest.access_date.eq('').any():
         raise ValueError('В манифесте отсутствуют идентификаторы источника или даты')
     result = merged.rename(columns={'track_name_1': 'track_name', 'artists_1': 'artists'}).drop(columns=['track_name_2', 'artists_2'])
-    for frame in (batches, evidence):
-        if frame.image_id.duplicated().any() or set(frame.image_id) != set(result.image_id):
-            raise ValueError('ID партий или свидетельств различаются')
-        identity = result[['image_id', 'track_name', 'artists']].merge(frame[['image_id', 'track_name', 'artists']], on='image_id', suffixes=('_annotation', '_source'), validate='one_to_one')
-        if any(not identity[f'{col}_annotation'].eq(identity[f'{col}_source']).all() for col in ('track_name', 'artists')):
-            raise ValueError('Название или исполнитель в партиях или свидетельствах не совпадают с разметкой')
+    if batches.image_id.duplicated().any() or set(batches.image_id) != set(result.image_id):
+        raise ValueError('ID партий и разметки различаются')
+    identity = result[['image_id', 'track_name', 'artists']].merge(batches[['image_id', 'track_name', 'artists']], on='image_id', suffixes=('_annotation', '_source'), validate='one_to_one')
+    if any(not identity[f'{col}_annotation'].eq(identity[f'{col}_source']).all() for col in ('track_name', 'artists')):
+        raise ValueError('Название или исполнитель в партиях не совпадают с разметкой')
     for frame, columns in [(manual, ['image_id', 'is_popular']), (batches, ['image_id', 'batch_type']),
-                           (manifest, ['image_id', 'reccobeats_id', 'access_date']),
-                           (evidence, ['image_id', 'предварительная_гипотеза', 'сведения', 'источник_сведений'])]:
+                           (manifest, ['image_id', 'reccobeats_id', 'access_date'])]:
         if frame.image_id.duplicated().any() or set(frame.image_id) != set(result.image_id):
             raise ValueError('ID реестра, разметки, партий или источников различаются')
         result = result.merge(frame[columns], on='image_id', validate='one_to_one')
@@ -65,7 +62,7 @@ def main():
     result['annotator_name'] = ''
     result['reviewer_name'] = ''
     result['decision_reason'] = ''
-    result = result[['image_id', 'track_name', 'artists', 'batch_type', 'label_1', 'label_2', 'final_label', 'is_popular', 'status', 'source_platform', 'source_url', 'access_date', 'license', 'annotator_name', 'reviewer_name', 'decision_reason', 'предварительная_гипотеза', 'сведения', 'источник_сведений']]
+    result = result[['image_id', 'track_name', 'artists', 'batch_type', 'label_1', 'label_2', 'final_label', 'is_popular', 'status', 'source_platform', 'source_url', 'access_date', 'license', 'annotator_name', 'reviewer_name', 'decision_reason']]
     args.output.parent.mkdir(parents=True, exist_ok=True)
     result.to_csv(args.output, index=False, encoding='utf-8-sig')
     print(f'Записано {len(result)} треков: {args.output}')
