@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.collect_reccobeats import write_annotation_batches
+from src.data.collect_reccobeats import write_annotation_batches
 
 
 def main():

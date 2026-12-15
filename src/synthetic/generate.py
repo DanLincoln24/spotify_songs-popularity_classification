@@ -8,7 +8,7 @@ from scipy.stats import ks_2samp, mannwhitneyu
 from sklearn.model_selection import train_test_split
 
 from src.eda.audit import load_and_audit
-from src.prepare_data import FEATURES
+from src.data.prepare_base import FEATURES
 
 COLUMNS = FEATURES[2:]
 TARGET = "is_popular"

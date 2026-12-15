@@ -31,7 +31,7 @@
 Запуск из корня проекта:
 
 ```bash
-python -m src.generate_synthetic
+python -m src.synthetic.generate
 ```
 
-Результаты сохраняются в `data/processed/synthetic/`: `train_real.csv`, `test_real.csv`, `synthetic.csv`, `statistical_tests.csv`, `tvae_loss.csv`, `metadata.json`, `summary.json` и `tsne.png`. Каталог `data/` исключён из Git. Скрипт генерации и оценки находится в `src/generate_synthetic.py`.
+Результаты сохраняются в `data/processed/synthetic/`: `train_real.csv`, `test_real.csv`, `synthetic.csv`, `statistical_tests.csv`, `tvae_loss.csv`, `metadata.json`, `summary.json` и `tsne.png`. Каталог `data/` исключён из Git. Скрипт генерации и оценки находится в `src/synthetic/generate.py`.

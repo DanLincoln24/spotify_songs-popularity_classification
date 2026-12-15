@@ -11,19 +11,28 @@
 ## Структура репозитория
 
 ```
-table/
-├── data/
+├── configs/             # Конфигурация Label Studio
+├── manifests/           # Идентификаторы и контрольные суммы ReccoBeats
+├── data/                # Локальные данные, исключены из Git
 │   ├── raw/
-│   │   └── base_spotify_2000.csv       # Сформированный датасет
-│   └── processed/                      # Обработанные и обогащенные варианты данных
-├── notebooks/                          # Jupyter Notebooks для исследований (EDA, прототипы)
-├── src/                                # Модули Python и функции пайплайна
-│   └── __init__.py
-├── reports/                            # Сгенерированные отчеты, метрики и графики
-│   └── figures/
-├── .gitignore                          # Исключения для Git
-├── requirements.txt                    # Список зависимостей проекта
-└── README.md                           # Документация проекта
+│   ├── interim/
+│   ├── annotations/
+│   └── processed/
+├── notebooks/           # Исследовательские ноутбуки
+├── src/
+│   ├── data/            # Подготовка и сбор данных
+│   ├── annotation/      # Партии и сверка разметки
+│   ├── eda/             # Разведочный анализ
+│   ├── synthetic/       # Генерация синтетических данных
+│   ├── logistic/        # Эксперименты с логистической регрессией
+│   └── report_data.py   # Общая сводка данных
+├── reports/             # Отчёты и графики по этапам
+│   ├── data/
+│   ├── annotation/
+│   ├── synthetic/
+│   └── logistic/
+├── requirements.txt
+└── README.md
 ```
 
 ---
@@ -56,7 +65,7 @@ pip install -r requirements.txt
 Сформируйте датасет из корня проекта (требуется доступ к Hugging Face):
 
 ```bash
-python -m src.prepare_data
+python -m src.data.prepare_base
 ```
 
 Команда перезаписывает `data/raw/base_spotify_2000.csv`. Каталог `data/` исключён из Git и создаётся автоматически. Затем запустите EDA:
@@ -76,15 +85,15 @@ python -m src.eda.pipeline --target is_popular --id-cols track_name artists
 ## Сбор данных через ReccoBeats
 
 ```bash
-python -m src.collect_reccobeats
+python -m src.data.collect_reccobeats
 ```
 
-Скрипт сохраняет кандидатов в `data/interim/reccobeats/`, партии `label_studio_pilot.csv` и `label_studio_main.csv` — в `data/interim/label_studio/`, а объединённый датасет — в `data/interim/datasets/`. Для разметки используется `reports/label_studio_config.xml`.
+Скрипт сохраняет кандидатов в `data/interim/reccobeats/`, партии `label_studio_pilot.csv` и `label_studio_main.csv` — в `data/interim/label_studio/`, а объединённый датасет — в `data/interim/datasets/`. Для разметки используется `configs/label_studio.xml`.
 
-Восстановление выборки по ID из `reports/reccobeats_manifest.csv`:
+Восстановление выборки по ID из `manifests/reccobeats.csv`:
 
 ```bash
-python -m src.restore_reccobeats
+python -m src.data.restore_reccobeats
 ```
 
 Скрипт сверяет контрольные суммы записей и создаёт те же партии для разметки. Новые строки в `base_with_unlabeled.csv` сохраняются без меток.
@@ -92,13 +101,13 @@ python -m src.restore_reccobeats
 Чтобы сформировать партии из уже скачанного файла `data/interim/reccobeats/reccobeats_candidates.csv`:
 
 ```bash
-python -m src.prepare_annotation_batches
+python -m src.annotation.prepare_batches
 ```
 
 Для сверки двух выгрузок Label Studio сохраните их как `data/annotations/annotator_1.json` и `data/annotations/annotator_2.json`, затем выполните:
 
 ```bash
-python -m src.compare_annotations
+python -m src.annotation.compare
 ```
 
 Результаты появятся в `data/annotations/reconciliation/`. В `conflicts.csv` итоговые метки расхождений остаются пустыми. Для повторного запуска укажите новую папку через `--output`.
@@ -106,7 +115,7 @@ python -m src.compare_annotations
 После заполнения итоговых меток и при наличии двух исходных выгрузок, партий, манифеста и локального файла свидетельств соберите реестр:
 
 ```bash
-python -m src.build_annotation_registry
+python -m src.annotation.build_registry
 ```
 
 Результат `data/annotations/final_registry.csv` содержит первичные и итоговые метки, партии, ссылки и даты выгрузки. Решения по конфликтам берутся из `conflicts.csv`; исходные выгрузки не меняются. Имена разметчиков и обоснования решений, не подтверждённые в доступных файлах, оставлены пустыми; сведения из файла свидетельств являются предварительными. Этот файл в UTF-8 и не требует восстановления. Папка `data/` не входит в Git, а ручные решения и свидетельства автоматически восстановить нельзя.
@@ -116,7 +125,7 @@ python -m src.build_annotation_registry
 После заполнения `final_label` для всех конфликтов сформируйте размеченный датасет:
 
 ```bash
-python -m src.build_labeled_dataset
+python -m src.data.build_labeled_dataset
 ```
 
 Скрипт берёт совпавшие метки из `comparison.csv`, решения по расхождениям — из `conflicts.csv`, проверяет идентификаторы и сохраняет объединённые данные в `data/processed/enriched_labeled.csv`. Существующий выходной файл не перезаписывается; другой путь можно указать через `--output`.
@@ -127,7 +136,7 @@ python -m src.build_labeled_dataset
 python -m src.report_data
 ```
 
-Результат записывается в `reports/data_summary.md`. Для работы нужны обе выгрузки разметчиков, файлы сверки и результаты генерации синтетики.
+Результат записывается в `reports/data/summary.md`. Для работы нужны обе выгрузки разметчиков, файлы сверки и результаты генерации синтетики.
 
 ## Базовое обучение
 
@@ -151,7 +160,7 @@ python -m src.logistic.tune_baseline
 python -m src.logistic.compare_manual
 ```
 
-Дополнительно нужны `data/interim/datasets/base_with_unlabeled.csv` и оба файла сверки в `data/annotations/reconciliation/`; ручные решения не восстанавливаются автоматически из репозитория. Результаты фолдов и настройки сохраняются в `data/processed/logistic_manual/`, краткий отчёт — в `reports/logistic.md`.
+Дополнительно нужны `data/interim/datasets/base_with_unlabeled.csv` и оба файла сверки в `data/annotations/reconciliation/`; ручные решения не восстанавливаются автоматически из репозитория. Результаты фолдов и настройки сохраняются в `data/processed/logistic_manual/`, краткий отчёт — в `reports/logistic/cross_validation.md`.
 
 Для сравнения с уже созданной синтетикой:
 
@@ -159,7 +168,7 @@ python -m src.logistic.compare_manual
 python -m src.logistic.compare_synthetic
 ```
 
-Скрипт использует `data/processed/synthetic/synthetic.csv` и предыдущие результаты `compare_manual`; результаты сохраняются в `data/processed/logistic_synthetic/`, отчёт обновляется в `reports/logistic.md`. Генератор обучен на всём train, включая проверочные фолды, поэтому сравнение синтетических вариантов содержит утечку и может быть оптимистичным. Отложенный test генератор не видел.
+Скрипт использует `data/processed/synthetic/synthetic.csv` и предыдущие результаты `compare_manual`; результаты сохраняются в `data/processed/logistic_synthetic/`, отчёт обновляется в `reports/logistic/cross_validation.md`. Генератор обучен на всём train, включая проверочные фолды, поэтому сравнение синтетических вариантов содержит утечку и может быть оптимистичным. Отложенный test генератор не видел.
 
 График среднего log loss и стандартного отклонения по пяти фолдам для четырёх вариантов строится Python-скриптом Matplotlib:
 
@@ -167,7 +176,7 @@ python -m src.logistic.compare_synthetic
 python -m src.logistic.plot_learning_curves
 ```
 
-Используются сохранённые результаты `compare_manual` и `compare_synthetic`. Файл `reports/figures/logistic_learning_curves.png` показывает девять сохранённых контрольных эпох.
+Используются сохранённые результаты `compare_manual` и `compare_synthetic`. Файл `reports/logistic/learning_curves.png` показывает девять сохранённых контрольных эпох.
 
 Финальная проверка четырёх вариантов на сохранённом test:
 
@@ -175,7 +184,7 @@ python -m src.logistic.plot_learning_curves
 python -m src.logistic.evaluate_test
 ```
 
-Команда использует те же исходные данные, ручные метки и готовую синтетику; сохраняет метрики, предсказания и матрицы ошибок в `data/processed/logistic_test/`, краткий отчёт — в `reports/logistic_test.md`. Данные `data/` после клонирования нужно восстановить; согласованные решения разметчиков доступны только в локальных выгрузках.
+Команда использует те же исходные данные, ручные метки и готовую синтетику; сохраняет метрики, предсказания и матрицы ошибок в `data/processed/logistic_test/`, краткий отчёт — в `reports/logistic/test.md`. Данные `data/` после клонирования нужно восстановить; согласованные решения разметчиков доступны только в локальных выгрузках.
 
 Проверка шума и замер затрат (после запуска `evaluate_test`, `compare_manual` и `compare_synthetic`):
 
@@ -183,7 +192,7 @@ python -m src.logistic.evaluate_test
 python -m src.logistic.robustness
 ```
 
-Скрипт добавляет одинаковый нормальный шум к test, заново обучает четыре модели и сохраняет результаты в `data/processed/logistic_robustness/`, а отчёт — в `reports/logistic_robustness.md`. Пик RSS оценивается с помощью `psutil` для всего процесса при последовательном запуске моделей; он включает общие данные и не является изолированным расходом памяти модели.
+Скрипт добавляет одинаковый нормальный шум к test, заново обучает четыре модели и сохраняет результаты в `data/processed/logistic_robustness/`, а отчёт — в `reports/logistic/robustness.md`. Пик RSS оценивается с помощью `psutil` для всего процесса при последовательном запуске моделей; он включает общие данные и не является изолированным расходом памяти модели.
 
 После расчёта кросс-валидации, теста и устойчивости краткая сводка с разбросом и интервалами создаётся командой:
 
@@ -191,12 +200,12 @@ python -m src.logistic.robustness
 python -m src.logistic.summarize_results
 ```
 
-Результат записывается в `reports/logistic_summary.md`, численные таблицы — в `data/processed/logistic_summary/`. Интервалы по пяти зависимым фолдам ориентировочные; для разницы на test используется парный бутстрэп по трекам.
+Результат записывается в `reports/logistic/summary.md`, численные таблицы — в `data/processed/logistic_summary/`. Интервалы по пяти зависимым фолдам ориентировочные; для разницы на test используется парный бутстрэп по трекам.
 
 ## Синтетические данные
 
 ```bash
-python -m src.generate_synthetic
+python -m src.synthetic.generate
 ```
 
 Результаты сохраняются в `data/processed/synthetic/`: реальные train и test, синтетика, статистические тесты и t-SNE. Метод генерации указан в `method`.

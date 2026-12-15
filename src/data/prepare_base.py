@@ -9,7 +9,7 @@ import requests
 
 DATASET_URL = "https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset/resolve/c4609440b24ac4075899f6e60b33775acbe00827/dataset.csv"
 DATASET_SHA256 = "b202fa49909b2d5cef71a04b1d21243cfeb36414535f2ca9272aa646721177bd"
-DEFAULT_OUTPUT = Path(__file__).resolve().parents[1] / "data" / "raw" / "base_spotify_2000.csv"
+DEFAULT_OUTPUT = Path(__file__).resolve().parents[2] / "data" / "raw" / "base_spotify_2000.csv"
 FEATURES = ["track_name", "artists", "danceability", "energy", "loudness", "speechiness", "acousticness", "valence", "tempo", "duration_ms"]
 SEED = 42
 

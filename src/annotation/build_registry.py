@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.build_labeled_dataset import LABELS, build_dataset
-from src.compare_annotations import load_annotations
+from src.data.build_labeled_dataset import LABELS, build_dataset
+from src.annotation.compare import load_annotations
 
 
 def main():
@@ -38,7 +38,7 @@ def main():
             raise ValueError(f'Некорректный размер партии {name}')
         parts.append(batch[['image_id', 'track_name', 'artists']].assign(batch_type=f'{name}_{50 if name == "pilot" else 100}'))
     batches = pd.concat(parts, ignore_index=True)
-    manifest = pd.read_csv('reports/reccobeats_manifest.csv', keep_default_na=False)
+    manifest = pd.read_csv('manifests/reccobeats.csv', keep_default_na=False)
     evidence = pd.read_csv(root / 'interim/evidence/track_evidence.csv', encoding='utf-8-sig', keep_default_na=False)
     if manifest.reccobeats_id.eq('').any() or manifest.access_date.eq('').any():
         raise ValueError('В манифесте отсутствуют идентификаторы источника или даты')

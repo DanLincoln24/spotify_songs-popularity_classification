@@ -5,10 +5,10 @@ from pathlib import Path
 import pandas as pd
 from sklearn.metrics import cohen_kappa_score
 
-from src.build_labeled_dataset import build_dataset
-from src.compare_annotations import load_annotations
+from src.data.build_labeled_dataset import build_dataset
+from src.annotation.compare import load_annotations
 from src.eda.audit import load_and_audit
-from src.generate_synthetic import COLUMNS, TARGET, evaluate
+from src.synthetic.generate import COLUMNS, TARGET, evaluate
 
 
 def agreement(first, second, ids):
@@ -71,7 +71,7 @@ def make_report():
 
 def main():
     parser = argparse.ArgumentParser(description="Краткий отчёт по данным и разметке")
-    parser.add_argument("--output", type=Path, default=Path("reports/data_summary.md"))
+    parser.add_argument("--output", type=Path, default=Path("reports/data/summary.md"))
     args = parser.parse_args()
     report = make_report()
     args.output.parent.mkdir(parents=True, exist_ok=True)

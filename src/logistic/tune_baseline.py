@@ -9,7 +9,7 @@ from sklearn.model_selection import StratifiedKFold
 from sklearn.preprocessing import StandardScaler
 
 from src.eda.audit import load_and_audit
-from src.generate_synthetic import COLUMNS, TARGET
+from src.synthetic.generate import COLUMNS, TARGET
 
 
 def main():

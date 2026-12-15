@@ -8,8 +8,8 @@ from sklearn.linear_model import SGDClassifier
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, log_loss, precision_score, recall_score
 from sklearn.preprocessing import StandardScaler
 
-from src.build_labeled_dataset import build_dataset
-from src.generate_synthetic import COLUMNS, TARGET
+from src.data.build_labeled_dataset import build_dataset
+from src.synthetic.generate import COLUMNS, TARGET
 from src.logistic.compare_synthetic import get_folds
 
 
@@ -66,7 +66,7 @@ def main():
     for row in results.itertuples():
         lines.append(f'| {names[row.variant]} | {row.f1:.3f} | {row.accuracy:.3f} | {row.precision:.3f} | {row.recall:.3f} | {row.log_loss:.3f} |')
     lines += ['', 'Test не использовался при обучении моделей и генератора. Настройки выбирались на train; ручные и исходные метки получены по разным критериям.', '', 'Для кросс-валидации с синтетикой сохраняется ограничение: генератор видел проверочные фолды.', '']
-    Path('reports/logistic_test.md').write_text('\n'.join(lines), encoding='utf-8')
+    Path('reports/logistic/test.md').write_text('\n'.join(lines), encoding='utf-8')
     print(results.to_string(index=False))
 
 

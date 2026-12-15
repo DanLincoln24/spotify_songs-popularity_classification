@@ -83,7 +83,7 @@ def run_full_eda(
     csv_path: str | Path | None,
     target_col: str,
     id_cols: Optional[List[str]] = None,
-    output_dir: str | Path = "reports/eda",
+    output_dir: str | Path = "reports/data/eda",
     top_k_features: int = 8,
 ) -> Dict:
     """Запускает все шаги EDA, сохраняет CSV-таблицы, графики и Markdown-отчет."""
@@ -158,7 +158,7 @@ if __name__ == "__main__":
     parser.add_argument("--data", type=str, default=None, help="Путь к CSV; по умолчанию data/raw/base_spotify_2000.csv")
     parser.add_argument("--target", type=str, required=True, help="Целевая колонка")
     parser.add_argument("--id-cols", type=str, nargs="*", default=[])
-    parser.add_argument("--out", type=str, default="reports/eda")
+    parser.add_argument("--out", type=str, default="reports/data/eda")
     parser.add_argument("--top-k", type=int, default=8)
     args = parser.parse_args()
 

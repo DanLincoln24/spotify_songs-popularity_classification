@@ -6,10 +6,10 @@ from pathlib import Path
 import pandas as pd
 import requests
 
-from src.collect_reccobeats import API, AUDIO, FEATURES, get, write_annotation_batches
-from src.prepare_data import DEFAULT_OUTPUT
+from src.data.collect_reccobeats import API, AUDIO, FEATURES, get, write_annotation_batches
+from src.data.prepare_base import DEFAULT_OUTPUT
 
-MANIFEST = Path(__file__).resolve().parents[1] / "reports" / "reccobeats_manifest.csv"
+MANIFEST = Path(__file__).resolve().parents[2] / "manifests" / "reccobeats.csv"
 
 
 def signature(row):

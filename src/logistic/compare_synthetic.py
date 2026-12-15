@@ -8,9 +8,9 @@ from sklearn.metrics import accuracy_score, f1_score, log_loss, precision_score,
 from sklearn.preprocessing import StandardScaler
 from sklearn.model_selection import StratifiedKFold
 
-from src.build_labeled_dataset import build_dataset
+from src.data.build_labeled_dataset import build_dataset
 from src.eda.audit import load_and_audit
-from src.generate_synthetic import COLUMNS, TARGET
+from src.synthetic.generate import COLUMNS, TARGET
 
 
 def get_folds():
@@ -78,8 +78,8 @@ def main():
     for variant, name in names.items():
         row = summary.loc[variant]
         lines.append(f'| {name} | {row.f1:.3f} | {row.accuracy:.3f} | {row.precision:.3f} | {row.recall:.3f} | {row.log_loss:.3f} |')
-    lines += ['', 'Ограничение: генератор обучен на всём train, включая проверочные фолды; синтетические варианты подвержены утечке и их оценки могут быть оптимистичны. Настройки также подбирались на этих фолдах. Отложенный test в кросс-валидации не использован.', '', 'Результаты отложенного теста: `reports/logistic_test.md` после запуска `src.logistic.evaluate_test`.', '']
-    Path('reports/logistic.md').write_text('\n'.join(lines), encoding='utf-8')
+    lines += ['', 'Ограничение: генератор обучен на всём train, включая проверочные фолды; синтетические варианты подвержены утечке и их оценки могут быть оптимистичны. Настройки также подбирались на этих фолдах. Отложенный test в кросс-валидации не использован.', '', 'Результаты отложенного теста: `reports/logistic/test.md` после запуска `src.logistic.evaluate_test`.', '']
+    Path('reports/logistic/cross_validation.md').write_text('\n'.join(lines), encoding='utf-8')
     print(summary.to_string())
 
 

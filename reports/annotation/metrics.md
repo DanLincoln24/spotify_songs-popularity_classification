@@ -16,4 +16,4 @@
 
 Список из 22 расхождений сохраняется в `data/annotations/reconciliation/conflicts.csv`.
 
-Для повторного расчёта на двух выгрузках можно запустить `python -m src.compare_annotations --output data/annotations/reconciliation_new`.
+Для повторного расчёта на двух выгрузках можно запустить `python -m src.annotation.compare --output data/annotations/reconciliation_new`.

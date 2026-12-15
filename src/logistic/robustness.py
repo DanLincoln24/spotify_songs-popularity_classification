@@ -12,8 +12,8 @@ from sklearn.linear_model import SGDClassifier
 from sklearn.metrics import accuracy_score, f1_score
 from sklearn.preprocessing import StandardScaler
 
-from src.build_labeled_dataset import build_dataset
-from src.generate_synthetic import COLUMNS, TARGET
+from src.data.build_labeled_dataset import build_dataset
+from src.synthetic.generate import COLUMNS, TARGET
 from src.logistic.compare_synthetic import get_folds
 
 
@@ -86,7 +86,7 @@ def main():
         sd = fold[fold.variant == variant].f1.std()
         lines.append(f'| {name} | {values[0]:.3f} | {values[0.1]:.3f} | {values[0.2]:.3f} | {sd:.3f} | {row.seconds:.2f} | {row.peak_rss_mib:.1f} |')
     lines += ['', 'Результаты относятся к одной реализации шума; улучшение при шуме само по себе не доказывает устойчивость. RSS — приблизительный пик памяти всего процесса, выборка каждые 5 мс; варианты измерены последовательно, поэтому значения включают общие данные и память предыдущих запусков. Время включает стандартизацию и обучение на CPU, без генерации данных.', '', 'Шум — модельное искажение, а не измеренный шум Spotify. При кросс-валидации генератор видел проверочные фолды; test при обучении генератора не использовался.', '']
-    Path('reports/logistic_robustness.md').write_text('\n'.join(lines), encoding='utf-8')
+    Path('reports/logistic/robustness.md').write_text('\n'.join(lines), encoding='utf-8')
     print(noise.to_string(index=False))
     print(cost.to_string(index=False))
 

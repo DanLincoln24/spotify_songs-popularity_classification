@@ -33,7 +33,7 @@ def main():
         ax.legend()
     fig.suptitle('Средний log loss и стандартное отклонение по пяти фолдам')
     fig.tight_layout()
-    output = Path('reports/figures/logistic_learning_curves.png')
+    output = Path('reports/logistic/learning_curves.png')
     output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output, dpi=150)
     plt.close(fig)
