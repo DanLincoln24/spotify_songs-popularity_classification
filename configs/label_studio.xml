@@ -1,0 +1,17 @@
+<View>
+  <Header value="Разметка популярности трека" />
+  <Text name="track" value="$track_name" />
+  <Text name="artist" value="$artists" />
+  <Text name="duration" value="Длительность, мс: $duration_ms" />
+  <Text name="danceability" value="Danceability: $danceability" />
+  <Text name="energy" value="Energy: $energy" />
+  <Text name="loudness" value="Loudness: $loudness" />
+  <Text name="speechiness" value="Speechiness: $speechiness" />
+  <Text name="acousticness" value="Acousticness: $acousticness" />
+  <Text name="valence" value="Valence: $valence" />
+  <Text name="tempo" value="Tempo: $tempo" />
+  <Choices name="label" toName="track" choice="single" required="true">
+    <Choice value="popular" />
+    <Choice value="not_popular" />
+  </Choices>
+</View>
