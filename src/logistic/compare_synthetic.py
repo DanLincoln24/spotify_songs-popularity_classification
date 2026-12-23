@@ -8,6 +8,7 @@ from sklearn.metrics import accuracy_score, f1_score, log_loss, precision_score,
 from sklearn.preprocessing import StandardScaler
 from sklearn.model_selection import StratifiedKFold
 
+from src.logistic import CHECKPOINTS, EPOCHS
 from src.data.build_labeled_dataset import build_dataset
 from src.eda.audit import load_and_audit
 from src.synthetic.generate import COLUMNS, TARGET
@@ -31,7 +32,7 @@ def main():
     train, splits = get_folds()
     baseline = pd.read_csv(root / 'processed/logistic_manual/fold_metrics.csv')
     config = json.loads((root / 'processed/logistic_manual/config.json').read_text(encoding='utf-8'))
-    if config != {'seed': 42, 'epochs': 300, 'eta0': 0.001, 'learning_rate': 'constant', 'loss': 'log_loss', 'features': COLUMNS, 'folds': 5}:
+    if config != {'seed': 42, 'epochs': EPOCHS, 'eta0': 0.001, 'learning_rate': 'constant', 'loss': 'log_loss', 'features': COLUMNS, 'folds': 5}:
         raise ValueError('Настройки предыдущего сравнения изменились')
     assignments = pd.read_csv(root / 'processed/logistic_manual/folds.csv')
     synthetic = pd.read_csv(root / 'processed/synthetic/synthetic.csv')
@@ -60,9 +61,9 @@ def main():
             xtr, xval = scaler.transform(fit[COLUMNS]), scaler.transform(train.iloc[val][COLUMNS])
             ytr, yval = fit[TARGET].to_numpy(), train.iloc[val][TARGET].to_numpy()
             model = SGDClassifier(loss='log_loss', learning_rate='constant', eta0=0.001, random_state=42)
-            for epoch in range(1, 301):
+            for epoch in range(1, EPOCHS + 1):
                 model.partial_fit(xtr, ytr, classes=np.array([0, 1]))
-                if epoch in (1, 10, 25, 50, 100, 150, 200, 250, 300):
+                if epoch in CHECKPOINTS:
                     curves.append({'variant': variant, 'fold': fold, 'epoch': epoch, 'train_loss': log_loss(ytr, model.predict_proba(xtr)), 'validation_loss': log_loss(yval, model.predict_proba(xval))})
             pred, prob = model.predict(xval), model.predict_proba(xval)[:, 1]
             rows.append({'variant': variant, 'fold': fold, 'f1': f1_score(yval, pred), 'accuracy': accuracy_score(yval, pred), 'precision': precision_score(yval, pred, zero_division=0), 'recall': recall_score(yval, pred, zero_division=0), 'log_loss': log_loss(yval, prob)})
@@ -74,7 +75,7 @@ def main():
     scores = pd.concat([baseline, pd.DataFrame(rows)], ignore_index=True)
     summary = scores.groupby('variant')[['f1', 'accuracy', 'precision', 'recall', 'log_loss']].mean()
     names = {'base': 'База', 'manual': '+ ручная', 'synthetic': '+ синтетика', 'combined': '+ обе добавки'}
-    lines = ['# Логистическая регрессия', '', 'Проведено: 4 варианта × 5 общих фолдов; 300 эпох, шаг 0,001, seed 42.', '', '| Данные | F1 | Accuracy | Precision | Recall | Log loss |', '| --- | ---: | ---: | ---: | ---: | ---: |']
+    lines = ['# Логистическая регрессия', '', f'Проведено: 4 варианта × 5 общих фолдов; {EPOCHS} эпох, шаг 0,001, seed 42.', '', '| Данные | F1 | Accuracy | Precision | Recall | Log loss |', '| --- | ---: | ---: | ---: | ---: | ---: |']
     for variant, name in names.items():
         row = summary.loc[variant]
         lines.append(f'| {name} | {row.f1:.3f} | {row.accuracy:.3f} | {row.precision:.3f} | {row.recall:.3f} | {row.log_loss:.3f} |')
