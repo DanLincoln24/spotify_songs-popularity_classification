@@ -8,6 +8,7 @@ from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, log_loss
 from sklearn.model_selection import StratifiedKFold
 from sklearn.preprocessing import StandardScaler
 
+from src.logistic import CHECKPOINTS, EPOCHS
 from src.eda.audit import load_and_audit
 from src.synthetic.generate import COLUMNS, TARGET
 
@@ -31,9 +32,9 @@ def main():
             xtr, xval = scaler.transform(train.iloc[tr][COLUMNS]), scaler.transform(train.iloc[val][COLUMNS])
             ytr, yval = train.iloc[tr][TARGET].to_numpy(), train.iloc[val][TARGET].to_numpy()
             model = SGDClassifier(loss='log_loss', learning_rate='constant', eta0=rate, random_state=42)
-            for epoch in range(1, 301):
+            for epoch in range(1, EPOCHS + 1):
                 model.partial_fit(xtr, ytr, classes=np.array([0, 1]))
-                if epoch in (1, 10, 25, 50, 100, 150, 200, 250, 300):
+                if epoch in CHECKPOINTS:
                     curves.append({'rate': rate, 'fold': fold, 'epoch': epoch, 'train_loss': log_loss(ytr, model.predict_proba(xtr)), 'validation_loss': log_loss(yval, model.predict_proba(xval))})
             probs = model.predict_proba(xval)[:, 1]
             pred = model.predict(xval)
@@ -48,7 +49,7 @@ def main():
     chosen = pred[pred.rate == selected]
     matrix = confusion_matrix(chosen.actual, chosen.predicted, labels=[0, 1])
     precision, recall, f1, support = precision_recall_fscore_support(chosen.actual, chosen.predicted, labels=[0, 1], zero_division=0)
-    (output / 'config.json').write_text(json.dumps({'rates': [0.001, 0.01, 0.1], 'epochs': 300, 'seed': 42, 'selection': 'lowest mean validation log loss', 'selected_rate': selected, 'features': COLUMNS}, indent=2), encoding='utf-8')
+    (output / 'config.json').write_text(json.dumps({'rates': [0.001, 0.01, 0.1], 'epochs': EPOCHS, 'seed': 42, 'selection': 'lowest mean validation log loss', 'selected_rate': selected, 'features': COLUMNS}, indent=2), encoding='utf-8')
     print(summary.to_string())
     print(f'\nselected rate={selected}; confusion matrix (actual rows 0,1; predicted columns 0,1):\n{matrix}')
     for label in (0, 1):

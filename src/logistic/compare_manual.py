@@ -10,6 +10,7 @@ from sklearn.metrics import accuracy_score, f1_score, log_loss, precision_score,
 from sklearn.model_selection import StratifiedKFold
 from sklearn.preprocessing import StandardScaler
 
+from src.logistic import CHECKPOINTS, EPOCHS
 from src.data.build_labeled_dataset import build_dataset
 from src.eda.audit import load_and_audit
 from src.synthetic.generate import COLUMNS, TARGET
@@ -51,9 +52,9 @@ def main():
             ytr, yval = fit[TARGET].to_numpy(), validation[TARGET].to_numpy()
             model = SGDClassifier(loss='log_loss', learning_rate='constant', eta0=0.001, random_state=42)
             start = time.perf_counter()
-            for epoch in range(1, 301):
+            for epoch in range(1, EPOCHS + 1):
                 model.partial_fit(xtr, ytr, classes=np.array([0, 1]))
-                if epoch in (1, 10, 25, 50, 100, 150, 200, 250, 300):
+                if epoch in CHECKPOINTS:
                     curves.append({'variant': variant, 'fold': fold, 'epoch': epoch, 'train_loss': log_loss(ytr, model.predict_proba(xtr)), 'validation_loss': log_loss(yval, model.predict_proba(xval))})
             prob, pred = model.predict_proba(xval)[:, 1], model.predict(xval)
             scores.append({'variant': variant, 'fold': fold, 'f1': f1_score(yval, pred), 'accuracy': accuracy_score(yval, pred), 'precision': precision_score(yval, pred), 'recall': recall_score(yval, pred), 'log_loss': log_loss(yval, prob), 'seconds': time.perf_counter() - start})
@@ -63,12 +64,12 @@ def main():
     pd.DataFrame(curves).to_csv(output / 'curves.csv', index=False)
     pd.DataFrame(predictions).to_csv(output / 'predictions.csv', index=False)
     pd.DataFrame(assignments).to_csv(output / 'folds.csv', index=False)
-    (output / 'config.json').write_text(json.dumps({'seed': 42, 'epochs': 300, 'eta0': 0.001, 'learning_rate': 'constant', 'loss': 'log_loss', 'features': COLUMNS, 'folds': 5}, indent=2), encoding='utf-8')
+    (output / 'config.json').write_text(json.dumps({'seed': 42, 'epochs': EPOCHS, 'eta0': 0.001, 'learning_rate': 'constant', 'loss': 'log_loss', 'features': COLUMNS, 'folds': 5}, indent=2), encoding='utf-8')
     summary = scores.groupby('variant')[['f1', 'accuracy', 'precision', 'recall', 'log_loss']].mean()
     paired = scores.pivot(index='fold', columns='variant', values='f1')
     delta = paired.manual - paired.base
     half = t.ppf(.975, len(delta) - 1) * delta.std(ddof=1) / np.sqrt(len(delta))
-    lines = ['# Логистическая регрессия', '', 'Проведено: подбор шага на базовых фолдах; 5 парных обучений базы и базы с ручной добавкой. Шаг 0,001, 300 эпох, seed 42.', '', '| Данные | F1 | Accuracy | Precision | Recall | Log loss |', '| --- | ---: | ---: | ---: | ---: | ---: |']
+    lines = ['# Логистическая регрессия', '', f'Проведено: подбор шага на базовых фолдах; 5 парных обучений базы и базы с ручной добавкой. Шаг 0,001, {EPOCHS} эпох, seed 42.', '', '| Данные | F1 | Accuracy | Precision | Recall | Log loss |', '| --- | ---: | ---: | ---: | ---: | ---: |']
     for variant, name in [('base', 'База'), ('manual', '+ ручная разметка')]:
         row = summary.loc[variant]
         lines.append(f'| {name} | {row.f1:.3f} | {row.accuracy:.3f} | {row.precision:.3f} | {row.recall:.3f} | {row.log_loss:.3f} |')

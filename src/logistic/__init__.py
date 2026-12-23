@@ -1,0 +1,2 @@
+EPOCHS = 50
+CHECKPOINTS = {1, *range(5, EPOCHS + 1, 5), EPOCHS}

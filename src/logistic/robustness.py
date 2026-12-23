@@ -12,6 +12,7 @@ from sklearn.linear_model import SGDClassifier
 from sklearn.metrics import accuracy_score, f1_score
 from sklearn.preprocessing import StandardScaler
 
+from src.logistic import EPOCHS
 from src.data.build_labeled_dataset import build_dataset
 from src.synthetic.generate import COLUMNS, TARGET
 from src.logistic.compare_synthetic import get_folds
@@ -58,7 +59,7 @@ def main():
             scaler = StandardScaler().fit(fit[COLUMNS])
             xtr = scaler.transform(fit[COLUMNS])
             model = SGDClassifier(loss='log_loss', learning_rate='constant', eta0=0.001, random_state=42)
-            for _ in range(300):
+            for _ in range(EPOCHS):
                 model.partial_fit(xtr, fit[TARGET].to_numpy(), classes=np.array([0, 1]))
             samples.append(process.memory_info().rss)
         finally:
@@ -76,7 +77,7 @@ def main():
         raise ValueError('Чистые результаты не совпадают с итоговой проверкой')
     noise.to_csv(out / 'noise_metrics.csv', index=False)
     cost.to_csv(out / 'resources.csv', index=False)
-    (out / 'config.json').write_text(json.dumps({'noise_seed': 42, 'noise_levels': [0, 0.1, 0.2], 'noise_scale': 'standard deviation of each feature in base train', 'epochs': 300, 'eta0': 0.001, 'rss_sampling_ms': 5, 'platform': platform.platform(), 'cpu': platform.processor(), 'python': platform.python_version()}, ensure_ascii=False, indent=2), encoding='utf-8')
+    (out / 'config.json').write_text(json.dumps({'noise_seed': 42, 'noise_levels': [0, 0.1, 0.2], 'noise_scale': 'standard deviation of each feature in base train', 'epochs': EPOCHS, 'eta0': 0.001, 'rss_sampling_ms': 5, 'platform': platform.platform(), 'cpu': platform.processor(), 'python': platform.python_version()}, ensure_ascii=False, indent=2), encoding='utf-8')
     fold = pd.concat([pd.read_csv(root / 'processed/logistic_manual/fold_metrics.csv'), pd.read_csv(root / 'processed/logistic_synthetic/fold_metrics.csv')])
     names = {'base': 'База', 'manual': '+ ручная', 'synthetic': '+ синтетика', 'combined': '+ обе'}
     lines = ['# Устойчивость и затраты', '', 'Шум: нормальный, 0%, 10% и 20% стандартного отклонения каждого признака базового train; одинаковые возмущения test для всех моделей, seed 42. Ограничения диапазонов не применялись.', '', '| Данные | F1 чистый | F1 при 10% | F1 при 20% | SD F1 по фолдам | Время, с | Пик RSS, МиБ |', '| --- | ---: | ---: | ---: | ---: | ---: | ---: |']

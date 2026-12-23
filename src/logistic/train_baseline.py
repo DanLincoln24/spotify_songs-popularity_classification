@@ -10,6 +10,7 @@ from sklearn.metrics import accuracy_score, f1_score, log_loss
 from sklearn.model_selection import StratifiedKFold
 from sklearn.preprocessing import StandardScaler
 
+from src.logistic import EPOCHS
 from src.eda.audit import load_and_audit
 from src.synthetic.generate import COLUMNS, TARGET
 
@@ -37,7 +38,7 @@ def main():
         ytr, yval = train.iloc[tr][TARGET].to_numpy(), train.iloc[val][TARGET].to_numpy()
         model = SGDClassifier(loss='log_loss', random_state=42)
         start = time.perf_counter()
-        for epoch in range(1, 101):
+        for epoch in range(1, EPOCHS + 1):
             model.partial_fit(xtr, ytr, classes=np.array([0, 1]))
             row = {'fold': fold, 'epoch': epoch}
             for name, x, y in [('train', xtr, ytr), ('validation', xval, yval)]:
@@ -52,7 +53,7 @@ def main():
     curve.to_csv(output / 'curves.csv', index=False)
     scores.to_csv(output / 'fold_metrics.csv', index=False)
     pd.DataFrame(assignments).to_csv(output / 'folds.csv', index=False)
-    (output / 'config.json').write_text(json.dumps({'seed': 42, 'epochs': 100, 'features': COLUMNS, 'model': model.get_params(), 'split': 'StratifiedKFold', 'n_splits': 5}, ensure_ascii=False, indent=2), encoding='utf-8')
+    (output / 'config.json').write_text(json.dumps({'seed': 42, 'epochs': EPOCHS, 'features': COLUMNS, 'model': model.get_params(), 'split': 'StratifiedKFold', 'n_splits': 5}, ensure_ascii=False, indent=2), encoding='utf-8')
     fig, axes = plt.subplots(1, 2, figsize=(10, 4))
     means = curve.groupby('epoch').mean(numeric_only=True)
     for ax, metric in zip(axes, ['f1', 'log_loss']):
@@ -66,7 +67,7 @@ def main():
     plt.close(fig)
     print(scores.to_string(index=False))
     print(f"F1 mean={scores.f1.mean():.3f}, SD={scores.f1.std():.3f}")
-    print(f"validation log loss: epoch 1={means.validation_log_loss.iloc[0]:.3f}, epoch 100={means.validation_log_loss.iloc[-1]:.3f}")
+    print(f"validation log loss: epoch 1={means.validation_log_loss.iloc[0]:.3f}, epoch {EPOCHS}={means.validation_log_loss.iloc[-1]:.3f}")
 
 
 if __name__ == '__main__':

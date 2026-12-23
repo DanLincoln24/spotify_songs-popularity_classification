@@ -3,6 +3,8 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import pandas as pd
 
+from src.logistic import CHECKPOINTS
+
 
 def main():
     root = Path('data/processed')
@@ -11,11 +13,10 @@ def main():
         pd.read_csv(root / 'logistic_synthetic/curves.csv'),
     ], ignore_index=True)
     variants = {'base': 'База', 'manual': 'Ручная добавка', 'synthetic': 'Синтетика', 'combined': 'Обе добавки'}
-    epochs = {1, 10, 25, 50, 100, 150, 200, 250, 300}
-    expected = {(variant, fold, epoch) for variant in variants for fold in range(1, 6) for epoch in epochs}
+    expected = {(variant, fold, epoch) for variant in variants for fold in range(1, 6) for epoch in CHECKPOINTS}
     actual = set(zip(curves.variant, curves.fold, curves.epoch))
     if curves.duplicated(['variant', 'fold', 'epoch']).any() or actual != expected:
-        raise ValueError('Ожидаются четыре варианта, пять фолдов и девять контрольных эпох')
+        raise ValueError('Ожидаются четыре варианта, пять фолдов и все контрольные эпохи')
     if curves[['train_loss', 'validation_loss']].isna().any().any():
         raise ValueError('Найдены пропущенные значения loss')
 
